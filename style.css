@@ -1,0 +1,44 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 30px;
+    width: 100%;
+    background-color: rgb(108, 108, 108);
+    z-index: 1000;
+}
+
+.notesContainer {
+    position: fixed;
+    top: 30px;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 30px);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    background-color: rgb(80, 80, 80);
+    overflow: auto;
+}
+.notes{
+    margin-top: 15px;
+    margin-bottom: 15px;
+    background-color: rgb(25, 25, 25);
+    width: 210mm;
+    height: 297mm;
+
+    transform-origin: top center;
+    transition: transform 0.2s ease;
+
+    transform: scale(1);
+
+}
