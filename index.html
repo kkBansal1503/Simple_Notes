@@ -3,24 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Notes</title>
+    <title>Simply-Notes</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-    <div class="toolbar"></div>
-    <div class="notesContainer">
-        <div class="notes">
-            <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec a diam lectus. Sed sit amet ipsum mauris. Maecenas congue ligula ac quam viverra nec consectetur ante hendrerit. Donec et mollis dolor. Praesent et diam eget libero egestas mattis sit amet vitae augue. Nam tincidunt congue enim, ut porta lorem lacinia consectetur. Donec ut libero sed arcu vehicula ultricies a non tortor. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean ut gravida lorem.
-            </p>
+    <div class="app">
+
+        <div id="viewport">
+            <div id="page-container"></div>
         </div>
-        <div class="notes">
-            <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec a diam lectus. Sed sit amet ipsum mauris. Maecenas congue ligula ac quam viverra nec consectetur ante hendrerit. Donec et mollis dolor. Praesent et diam eget libero egestas mattis sit amet vitae augue. Nam tincidunt congue enim, ut porta lorem lacinia consectetur. Donec ut libero sed arcu vehicula ultricies a non tortor. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean ut gravida lorem.
-            </p>
+
+        <div id="ui-layer">
+            <div id="pie-menu">
+                <div class="item" data-tool="Brush"><i class="fa-solid fa-paintbrush"></i></div>
+                <div class="item" data-tool="Eraser"><i class="fa-solid fa-eraser"></i></div>
+                <div class="item" data-tool="Text"><i class="fa-solid fa-font"></i></div>
+                <div class="item" data-tool="Select"><i class="fa-solid fa-arrow-pointer"></i></div>
+                <div class="item" data-tool="Move"><i class="fa-solid fa-arrows-alt"></i></div>
+                <div class="item" data-tool="Highlight"><i class="fa-solid fa-highlighter"></i></div>
+            </div>
         </div>
+
+        <div id="page-controls">
+            <span id="page-no"></span>/
+            <span id="total-pages"></span>
+            <button id="prev-page"><i class="fa-solid fa-caret-left"></i></button>
+            <button id="next-page"><i class="fa-solid fa-caret-right"></i></button>
+            <button id="add-page"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        
     </div>
-    
 </body>
 </html>
