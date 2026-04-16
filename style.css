@@ -11,11 +11,12 @@ body {
 }
 
 #pie-menu {
+  z-index: 1000;
   position: fixed;
   width: 200px;
   height: 200px;
   border-radius: 50%;
-  background: rgba(0,0,0,0.1);
+  background: rgba(0, 0, 0, 0.1);
 
   transform: translate(-50%, -50%);
   display: none;
@@ -44,11 +45,11 @@ body {
   min-width: 60px;
   text-align: center;
 
-  padding: 6px 10px;
+  padding: 10px 20px;
   background: white;
   border-radius: 6px;
   font-size: 12px;
-  box-shadow: 0 0 2px rgba(0,0,0,0.2);
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
 }
 
 .item.active {
@@ -57,39 +58,79 @@ body {
 }
 
 .page {
-    position: relative;
-    width: 794px;
-    height: 1123px;
-    background: white;
-    margin: 40px auto;
+  position: relative;
+  width: 794px;
+  height: 1123px;
+  background: white;
+  margin: 40px auto;
 
-    box-shadow: 0 0 5px rgba(0,0,0,0.2);
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
 }
 
 #page-no,
 #total-pages {
-    font-size: 16px;
-    min-width: 2ch;
-    text-align: center;
+  font-size: 16px;
+  min-width: 2ch;
+  text-align: center;
 }
 
 #page-controls {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
 }
 
 button {
-    border: none;
-    outline: none;
-    padding: 12px 24px;
+  border: none;
+  outline: none;
+  padding: 12px 24px;
 }
 
 button:hover {
-    border: none;
-    outline: none;
-    box-shadow: 0 0 2px rgba(0,0,0,0.2);
-    padding: 12px 24px;
+  border: none;
+  outline: none;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+  padding: 12px 24px;
+}
+
+#custom-cursor {
+  transform: translate(-50%, -50%);
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 9999;
+  display: none;
+  box-sizing: border-box;
+}
+
+.brushPoint {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.textbox {
+  position: relative;
+
+  padding: 4px;
+  font: 16px sans-serif;
+  white-space: pre-wrap;
+}
+
+.textbox:hover {
+  outline: 1px dashed #aaa;
+}
+
+.textbox:focus {
+  outline: 1px solid #ccc;
+}
+
+.hover-border {
+  outline: 2px dashed #888;
+}
+
+.selected-border {
+  outline: 2px solid #007bff;
 }

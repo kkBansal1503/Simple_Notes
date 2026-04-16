@@ -1,348 +1,169 @@
-/* =================================
-   Input System
-   ================================= */
+import { input } from "./core/input.js";
+import { PageManager } from "./page/pageManager.js";
+import { PieMenu } from "./ui/pieMenu.js";
+import { ToolManager } from "./tools/toolManager.js";
+import { Tools } from "./tools/tools.js";
+import { cursor } from "./ui/cursor.js";
+import { loadState, saveState } from "./save/save.js";
 
-const input = (() => {
-    let mouseX = 0;
-    let mouseY = 0;
-
-    const moveListeners = [];
-    const keyDownListeners = [];
-    const keyUpListeners = [];
-    const mouseDownListeners = [];
-    const mouseUpListeners = [];
-
-    document.addEventListener("mousemove", (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        moveListeners.forEach(fn => fn(e));
-    });
-
-    document.addEventListener("keydown", (e) => {
-        keyDownListeners.forEach(fn => fn(e));
-    });
-
-    document.addEventListener("keyup", (e) => {
-        keyUpListeners.forEach(fn => fn(e));
-    });
-
-    document.addEventListener("mousedown", (e) => {
-        mouseDownListeners.forEach(fn => fn(e));
-    });
-
-    document.addEventListener("mouseup", (e) => {
-        mouseUpListeners.forEach(fn => fn(e));
-    });
-
-    return {
-        getMouse: () => ({ x: mouseX, y: mouseY }),
-        onMove: fn => moveListeners.push(fn),
-        onKeyDown: fn => keyDownListeners.push(fn),
-        onKeyUp: fn => keyUpListeners.push(fn),
-        noMouseDown: fn => mouseDownListeners.push(fn),
-        onMouseUp: fn => mouseUpListeners.push(fn),
-    };
-
-})();
 
 /* =================================
-   Page Manager
-   ================================= */
-
-const PageManager = (() => {
-    const container = document.getElementById("page-container");
-
-    const state = {
-        pages: [],
-        currentPage: 0,
-    };
-
-    function createPage() {
-        const page = document.createElement("div");
-        page.classList.add("page");
-        state.pages.push(page);
-        state.currentPage = state.pages.length - 1;
-        render();
-    }
-
-    function render() {
-        container.innerHTML = "";
-        container.appendChild(state.pages[state.currentPage]);
-        const pageNoText = document.getElementById("page-no");
-        const totalPagesText = document.getElementById("total-pages");
-        pageNoText.textContent = `${state.currentPage + 1}`;
-        totalPagesText.textContent = `${state.pages.length}`;
-    }
-
-    function next() {
-        if(state.currentPage< state.pages.length-1) {
-            state.currentPage++;
-            render();
-        }
-    }
-
-    function prev() {
-        if(state.currentPage > 0) {
-            state.currentPage--;
-            render();
-        }
-    }
-
-    return {createPage, render, next, prev};
-
-})();
-
-/* =================================
-   Pie Menu
-   ================================= */
-
-const PieMenu = ((input) => {
-    const menu = document.getElementById("pie-menu");
-    const items = menu.querySelectorAll(".item");
-
-    const radius = 150;
-    const deadZone = 30;
-
-    let isOpen = false;
-    let selectedIndex = null;
-
-    /* ----------------------------------------
-    Item-Layout
-    -----------------------------------------*/
-    items.forEach((item, i) => {
-        const angle = (i / items.length) * 2 * Math.PI;
-
-        const x = radius * Math.cos(angle);
-        const y = radius * Math.sin(angle);
-
-        item.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    });
-
-    /* ----------------------------------------
-    Helper
-    -----------------------------------------*/
-
-    function open(x,y) {
-        menu.style.left = x + "px";
-        menu.style.top = y + "px";
-        menu.style.display = "block";
-        isOpen = true;
-    }
-
-    function close() {
-        menu.style.display = "none";
-        isOpen = false;
-        
-        if(selectedIndex != null && onSelect) {
-            const tool = items[selectedIndex].dataset.tool;
-            onSelect(tool);
-        }
-
-    }
-
-    function highlight(index) {
-        items.forEach(i => i.classList.remove("active"));
-        if(index != null) items[index].classList.add("active");
-    }
-
-    /* ----------------------------------------
-    Item Selection
-    -----------------------------------------*/
-
-    function handleSelect(e) {
-        if (!isOpen) return;
-
-        const rect = menu.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-
-        const mDistX = e.clientX - cx;
-        const mDistY = e.clientY - cy;
-
-        const mDistSq = mDistX * mDistX + mDistY * mDistY;
-
-        if (mDistSq < deadZone * deadZone) {
-            selectedIndex = null;
-            highlight(null);
-            return;
-        }
-
-        let angle = Math.atan2(mDistY, mDistX);
-        angle = (angle + 2 * Math.PI) % (2 * Math.PI);
-
-        const sectorAngle = (2 * Math.PI) / items.length;
-        angle += sectorAngle / 2;
-        angle = angle % (2 * Math.PI);
-
-        const index = Math.floor(angle/sectorAngle);
-
-        selectedIndex = index;
-        highlight(index);
-
-    }
-
-    let onSelect = null;
-
-    function setOnSelect(fn) {
-        onSelect = fn;
-    }
-    
-    /* ----------------------------------------
-    Input Handling
-    -----------------------------------------*/
-
-    input.onKeyDown((e) => {
-        if(e.key === "`" && !isOpen) {
-            const { x, y } = input.getMouse();
-            open(x, y);
-        }
-    });
-
-    input.onKeyUp((e) => {
-        if(e.key === "`" && isOpen) {
-            close();
-        }
-    });
-
-    input.onMove(handleSelect);
-
-    return {onSelect: setOnSelect,isOpen: () => isOpen};
-
-})(input);
-
-/* =================================
-   Tool Manager
-   ================================= */
-
-const ToolManager = (() => {
-    let activeTool = null;
-
-    function setTool(tool) {
-        activeTool = tool;
-        console.log("Active tool:", activeTool);
-    }
-
-    function getTool() {
-        return activeTool;
-    }
-
-    return {setTool, getTool};
-
-})();
-
-/* =================================
-   App
+    ToolState
     ================================= */
 
-(function () {
+const toolState = {
+    isDrawing: false,
+    lastX: 0,
+    lastY: 0,
+    isTyping: false,
+    activeTextArea: null,
+    hoveredElement: null,
+    selectedElement: null,
+};
+
+/* ================================
+    ToolProperties
+    ================================= */
+
+const toolProperties = {
+    Brush: {
+        size: 10,
+        color: "#000000",
+    },
+    Eraser: {
+        size: 50,
+    },
+    Textbox: {
+        font: "16px sans-serif",
+        color: "#000000",
+    },
+    Select: {
+
+    }
+};
+
+/* =================================
+   Init
+    ================================= */
+cursor.toolTip("Brush", toolProperties.Brush);
+
+const saved = loadState();
+if (saved) {
+    PageManager.loadFromSavedState(saved);
+} else {
     PageManager.createPage();
+}
+
+function save() {
+    saveState(PageManager.getState());
+}
+
+(function () {
+    ToolManager.setTool("Brush");
 
     PieMenu.onSelect((tool) => {
         ToolManager.setTool(tool);
-    })
+        cursor.toolTip(tool, toolProperties[tool]);
+    });
 
     document.getElementById("add-page").onclick = () => {
         PageManager.createPage();
+        save();
     };
 
     document.getElementById("prev-page").onclick = () => {
         PageManager.prev();
-    }
+        save();
+    };
 
     document.getElementById("next-page").onclick = () => {
         PageManager.next();
-    }
+        save();
+    };
+
+    document.addEventListener("input", (e) => {
+        if (e.target.classList.contains("textbox")) {
+            save();
+        }
+    });
+
+    // Input Events
+
+    input.onMouseDown((e) => {
+        if (toolState.isTyping) return;
+
+        const tool = ToolManager.getTool();
+        const page = PageManager.getCurrentPage();
+        const rect = page.getBoundingClientRect();
+
+        toolState.isDrawing = true;
+        toolState.lastX = e.clientX - rect.left;
+        toolState.lastY = e.clientY - rect.top;
+
+        if (tool === "Textbox") {
+
+            if (!e.target.classList.contains("textbox") && toolState.activeTextArea == null) {
+                Tools.Textbox.onClick(toolState, page, toolState.lastX, toolState.lastY, toolProperties.Textbox);
+            }
+            return;
+        }
+    });
+
+    input.onMouseUp((e) => {
+        toolState.isDrawing = false;
+        toolState.lastX = null;
+        toolState.lastY = null;
+    });
+
+    input.onMove((e) => {
+        if (PieMenu.isOpen()) return;
+        if (!toolState.isDrawing) return;
+
+        const tool = ToolManager.getTool();
+        if (!tool) return;
+
+        const page = PageManager.getCurrentPage();
+        const rect = page.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (tool === "Brush") {
+
+            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+                toolState.lastX = x;
+                toolState.lastY = y;
+                return;
+            }
+
+            const travX = x - toolState.lastX;
+            const travY = y - toolState.lastY;
+            const dist = Math.sqrt(travX * travX + travY * travY);
+            const steps = Math.ceil(dist / (toolProperties.Brush.size / 2));
+
+            for (let i = 0; i < steps; i++) {
+                const t = i / steps;
+                const iX = toolState.lastX + travX * t;
+                const iY = toolState.lastY + travY * t;
+
+                Tools.Brush(toolState, page, iX, iY, toolProperties.Brush);
+
+            }
+
+            Tools.Brush(toolState, page, x, y, toolProperties.Brush);
+
+            toolState.lastX = x;
+            toolState.lastY = y;
+
+        } else if (tool === "Eraser") {
+
+            Tools.Eraser(toolState, page, x, y, toolProperties.Eraser);
+
+        }
+
+    })
 
 })();
 
 
 
-
-// const menu = document.getElementById("pie-menu");
-// const items = document.querySelectorAll(".item");
-
-// const radius = 150;
-// const deadZone = 30;
-
-// let mouseX = 0;
-// let mouseY = 0;
-// let isOpen = false;
-
-// const angleStep = (2 * Math.PI) / items.length;
-
-// items.forEach((item, i) => {
-//     const angle = i * angleStep;
-
-//     const x = radius * Math.cos(angle);
-//     const y = radius * Math.sin(angle);
-
-//     item.style.transform =
-//         `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-// });
-
-// document.addEventListener("mousemove", (e) => {
-//     mouseX = e.clientX;
-//     mouseY = e.clientY;
-
-//     if (!isOpen) return;
-
-//     const rect = menu.getBoundingClientRect();
-//     const cx = rect.left + rect.width / 2;
-//     const cy = rect.top + rect.height / 2;
-
-//     const dx = e.clientX - cx;
-//     const dy = e.clientY - cy;
-
-//     const distSq = dx * dx + dy * dy;
-
-//     if (distSq < deadZone * deadZone) {
-//         items.forEach(i => i.classList.remove("active"));
-//         return;
-//     }
-
-//     let minDist = Infinity;
-//     let selectedIndex = -1;
-
-//     items.forEach((item, i) => {
-//         const r = item.getBoundingClientRect();
-
-//         const ix = r.left + r.width / 2;
-//         const iy = r.top + r.height / 2;
-
-//         const ddx = e.clientX - ix;
-//         const ddy = e.clientY - iy;
-
-//         const d = ddx * ddx + ddy * ddy;
-
-//         if (d < minDist) {
-//             minDist = d;
-//             selectedIndex = i;
-//         }
-//     });
-
-//     items.forEach(i => i.classList.remove("active"));
-//     items[selectedIndex].classList.add("active");
-// });
-
-// document.addEventListener("keydown", (e) => {
-//     if (e.key === "`" && !isOpen) {
-//         menu.style.left = mouseX + "px";
-//         menu.style.top = mouseY + "px";
-//         menu.style.display = "block";
-//         isOpen = true;
-//     }
-// });
-
-// document.addEventListener("keyup", (e) => {
-//     if (e.key === "`") {
-//         const active = document.querySelector(".item.active");
-
-//         if (active)
-//         {
-//             console.log("Selected tool:", active.dataset.tool);
-//         }
-
-//         menu.style.display = "none";
-//         isOpen = false;
-//     }
-// });

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simply-Notes</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <script type="module" src="script.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
@@ -16,10 +16,11 @@
         </div>
 
         <div id="ui-layer">
+            <div id="custom-cursor"></div>
             <div id="pie-menu">
                 <div class="item" data-tool="Brush"><i class="fa-solid fa-paintbrush"></i></div>
                 <div class="item" data-tool="Eraser"><i class="fa-solid fa-eraser"></i></div>
-                <div class="item" data-tool="Text"><i class="fa-solid fa-font"></i></div>
+                <div class="item" data-tool="Textbox"><i class="fa-solid fa-font"></i></div>
                 <div class="item" data-tool="Select"><i class="fa-solid fa-arrow-pointer"></i></div>
                 <div class="item" data-tool="Move"><i class="fa-solid fa-arrows-alt"></i></div>
                 <div class="item" data-tool="Highlight"><i class="fa-solid fa-highlighter"></i></div>
