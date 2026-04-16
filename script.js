@@ -7,6 +7,33 @@ import { cursor } from "./ui/cursor.js";
 import { loadState, saveState } from "./save/save.js";
 
 
+setTimeout(() => {
+    console.log("Hold ` to open tools");
+    const banner = document.createElement("div");
+    banner.textContent = "Hold ` to open tools";
+    banner.style.cssText = `
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font: 13px sans-serif;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 0.5s;
+    `;
+    document.body.appendChild(banner);
+
+    // Fade out after 3 seconds
+    setTimeout(() => {
+        banner.style.opacity = "0";
+        setTimeout(() => banner.remove(), 500);
+    }, 3000);
+}, 15000);
+
 /* =================================
     ToolState
     ================================= */
@@ -90,6 +117,7 @@ function save() {
     // Input Events
 
     input.onMouseDown((e) => {
+        if (PieMenu.isOpen()) return;
         if (toolState.isTyping) return;
 
         const tool = ToolManager.getTool();
@@ -164,6 +192,3 @@ function save() {
     })
 
 })();
-
-
-
